@@ -5,7 +5,7 @@ import { logger } from '@/lib/logger';
 
 // Helper function to create admin client
 async function createAdminClient() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const supabase = await createClient();
   
   // Admin client creation

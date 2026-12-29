@@ -13,9 +13,7 @@ interface KeywordCloudProps {
   keywords?: KeywordData[];
 }
 
-// KeywordCloud.tsx was deprecated and removed due to legacy word cloud libraries incompatibility with React 19.
-// Use RechartsDemo.tsx or other Recharts-based components for visualization.
-
+export default function KeywordCloud({ keywords }: KeywordCloudProps) {
   const [mounted, setMounted] = useState(false);
   
   // Fallback data if no keywords are provided or the array is empty

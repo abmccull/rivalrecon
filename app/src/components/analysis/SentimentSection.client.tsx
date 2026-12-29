@@ -1,4 +1,5 @@
 "use client";
+import type React from 'react';
 import dynamic from 'next/dynamic';
 
 // Define proper types for the Plotly component
@@ -13,9 +14,9 @@ interface PlotlyProps {
 }
 
 // Fix the dynamic import to properly handle the Plot component
-const Plot = dynamic<PlotlyProps>(() => import('react-plotly.js').then(mod => mod.default), { ssr: false });
+const Plot = dynamic(() => import('react-plotly.js'), { ssr: false }) as React.ComponentType<PlotlyProps>;
 
-interface SentimentSectionProps {
+export interface SentimentSectionProps {
   sentimentPositive: number;
   sentimentNegative: number;
   sentimentNeutral: number;

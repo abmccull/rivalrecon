@@ -23,7 +23,7 @@ interface LineChartData {
 
 interface RechartsLineChartProps {
   data: LineChartData[];
-  title: string;
+  title?: string;
   description?: string;
   height?: number;
   lines?: Array<{

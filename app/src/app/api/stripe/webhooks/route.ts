@@ -1,15 +1,9 @@
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
-import { createClient } from '@supabase/supabase-js';
 import Stripe from 'stripe';
 import stripe from '@/lib/stripe-server';
 import { logger } from '@/lib/logger';
-
-// Use the service role to bypass RLS policies for admin operations
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+import { getSupabaseAdmin } from '@/lib/supabase/admin';
 
 export async function POST(request: Request) {
   // Set security headers for the response
@@ -196,7 +190,7 @@ async function handleSubscriptionChange(subscription: any) {
   }
   
   // Find customer in database
-  const { data: customerData, error: customerError } = await supabaseAdmin
+  const { data: customerData, error: customerError } = await getSupabaseAdmin()
     .from('subscriptions')
     .select('user_id, id')
     .eq('stripe_customer_id', customerId)
@@ -224,7 +218,7 @@ async function handleSubscriptionChange(subscription: any) {
   
   // If customer exists, update subscription
   if (customerData?.user_id) {
-    await supabaseAdmin
+    await getSupabaseAdmin()
       .from('subscriptions')
       .update(updateData)
       .eq('id', customerData.id);
@@ -238,7 +232,7 @@ async function handleSubscriptionChange(subscription: any) {
     }
     
     // Insert new subscription
-    await supabaseAdmin
+    await getSupabaseAdmin()
       .from('subscriptions')
       .insert({
         id: crypto.randomUUID(),
@@ -272,7 +266,7 @@ async function handleSubscriptionCanceled(subscription: any) {
   const subscriptionId = subscription.id;
   
   // Update subscription status to canceled
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await getSupabaseAdmin()
     .from('subscriptions')
     .update({
       status: 'canceled',
@@ -308,7 +302,7 @@ async function handleInvoicePaymentSucceeded(invoice: any) {
     const subData = subscription as any;
     
     // Update subscription status and period info
-    const { error } = await supabaseAdmin
+    const { error } = await getSupabaseAdmin()
       .from('subscriptions')
       .update({
         status: subData.status,
@@ -338,7 +332,7 @@ async function handleInvoicePaymentFailed(invoice: any) {
   const customerId = invoice.customer;
   
   // Update subscription status to past_due
-  const { error } = await supabaseAdmin
+  const { error } = await getSupabaseAdmin()
     .from('subscriptions')
     .update({
       status: 'past_due',

@@ -27,11 +27,11 @@ interface Analysis {
   sentiment_neutral_score?: number;
   top_positives?: string[];
   top_negatives?: string[];
-  competitive_insights?: string[];
-  opportunities?: string[];
+  competitive_insights?: string[] | string;
+  opportunities?: string[] | string;
   key_themes?: string[] | string;
   themes?: string[];
-  trending?: string;
+  trending?: string | Record<string, unknown>;
   word_map?: Record<string, number>;
   ratings_over_time?: Record<string, number>;
   ratings_over_time_old?: Record<string, number>;
@@ -49,7 +49,9 @@ interface KeyInsightsColumnProps {
 
 export default function KeyInsightsColumn({ analysis }: KeyInsightsColumnProps) {
   // Extract data from the analysis object
-  const aiSummary = analysis?.trending || "No AI summary available for this product.";
+  const aiSummary = typeof analysis?.trending === 'string' && analysis.trending
+    ? analysis.trending
+    : "No AI summary available for this product.";
   
   // Extract key themes from the analysis
   let keyThemes: string[] = [];

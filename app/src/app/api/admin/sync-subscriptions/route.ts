@@ -1,12 +1,6 @@
 import { NextResponse } from 'next/server';
 import { syncUserSubscription, syncAllSubscriptions } from '@/lib/subscription-sync';
-import { createClient } from '@supabase/supabase-js';
-
-// Use the service role to bypass RLS policies for admin operations
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+import { getSupabaseAdmin } from '@/lib/supabase/admin';
 
 /**
  * Admin-only API route to manually sync subscription data with Stripe
@@ -26,6 +20,7 @@ export async function POST(request: Request) {
     }
     
     // Validate the token
+    const supabaseAdmin = getSupabaseAdmin();
     const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(token);
     
     if (authError || !user) {

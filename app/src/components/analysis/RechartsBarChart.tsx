@@ -11,7 +11,7 @@ interface BarChartData {
 
 interface RechartsBarChartProps {
   data: BarChartData[];
-  title: string;
+  title?: string;
   description?: string;
   barColor?: string;
   comparisonBarColor?: string;

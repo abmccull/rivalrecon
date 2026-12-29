@@ -1,99 +1,79 @@
-# RivalRecon User Profile Management System (Next.js + Supabase)
+# RivalRecon
 
-**Tech Stack & Monorepo Structure:**
-- App (Next.js frontend): Next.js (app directory), Tailwind CSS, Shadcn UI
-- Backend: Node.js, Supabase, Redis, Celery
-- Auth & Data: Supabase Auth & Database
+RivalRecon is a competitive-review intelligence app for consumer packaged goods. A user submits a product URL, a worker scrapes reviews, and the app stores analysis for the dashboard and reports.
 
-**Monorepo Setup:**
-This project uses [npm workspaces](https://docs.npmjs.com/cli/v9/using-npm/workspaces) to manage both the Next.js frontend (`/app`) and the Node.js backend (`/backend`) in a single repository. You can run scripts like `build`, `dev`, `lint`, and `test` at the root and they will execute for all workspaces.
+This repository is the canonical monorepo:
 
-**Workspace-wide scripts:**
-- `npm run build` — builds both frontend and backend
-- `npm run dev` — starts dev mode for all workspaces (if supported)
-- `npm run lint` — lints all workspaces
-- `npm run test` — runs tests for all workspaces
+- `app/` — Next.js 15 frontend
+- `backend/` — Express API, Redis/Celery task handoff, and the Python worker in `backend/worker/`
 
-See `/app` and `/backend` for app- and backend-specific scripts.
+Related repositories `rivalrecon1`, `rivalrecon-frontend`, and `rivarecon-backend` are historical splits. They are documented in [`docs/CONSOLIDATION-REPORT.md`](docs/CONSOLIDATION-REPORT.md). Do not treat them as the source of truth for new work. This health pass does not delete or archive them.
 
-This document outlines the user profile management system implemented in RivalRecon using Supabase Authentication and Database. The app (Next.js frontend) is now fully migrated to Next.js (see /app).
+## Requirements
 
-## Features
+- Node.js 20+
+- npm
+- Redis, for the API and worker
+- Python 3, for `backend/worker`
+- A Supabase project, Stripe keys, and the worker API keys listed in `.env.example`
 
-- **User Authentication**: Powered by Supabase Auth
-- **Profile Management**: Automatic profile creation and syncing
-- **Account Settings**: User can edit personal and company information
-- **Avatar Upload**: Support for profile pictures
-- **Account Deletion**: Secure process for account removal
+## Setup
 
-## Technical Implementation
+```bash
+npm ci
+cp .env.example .env
+cp app/.env.local.example app/.env.local   # if you use the app-local example
+```
 
-### Database Schema
+Fill in real values. Do not commit `.env` files. The frontend can compile without live credentials; sign-in, billing, and data access need the real project values.
 
-The profile system uses the following tables:
+Required frontend variables:
 
-- `auth.users`: Managed by Supabase Auth
-- `public.profiles`: Custom table with user profile information
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` for admin and webhook routes
+- `STRIPE_SECRET_KEY` and the Stripe publishable key used by checkout
 
-### Key Components
+Required backend and worker variables are listed in `.env.example`, `backend/.env.example`, and `backend/worker/.env.example`.
 
-1. **AuthProvider**: Located at `app/src/components/layout/AuthProvider.tsx`
-   - Manages authentication state
-   - Syncs user metadata with profile
+## Commands
 
-2. **Profile Helpers**: Located at `app/src/lib/auth/profile.ts`
-   - `syncUserProfile`: Syncs auth metadata with profile
-   - `getProfileById`: Fetches profile data
-   - `updateProfile`: Updates profile information
-   - `deleteUserAccount`: Initiates account deletion
+Install from the repository root so npm workspaces resolve.
 
-3. **Settings Page**: Located at `app/src/app/settings/page.tsx`
-   - Complete form for profile editing
-   - Avatar upload interface
-   - Account deletion option
+```bash
+npm ci
+npm run dev:all
+```
 
-4. **Header Component**: Located at `app/src/components/layout/Header.tsx`
-   - Displays user name and avatar
-   - Provides account menu
+The root `package.json` scripts `build`, `lint`, and `test` currently fail even when the app and backend are healthy:
 
-5. **API Routes**:
-   - `app/src/app/api/user/delete/route.ts`: Server-side account deletion
+- `backend` has no `build` or `lint` script
+- `app` has no `test` script
 
-## Security
+Open Dependabot pull requests #3 and #4 already change `package.json`, `app/package.json`, `backend/package.json`, and `package-lock.json`. This branch leaves those files untouched. Until those pull requests are resolved, use the commands CI runs:
 
-- Row-Level Security (RLS) policies ensure users can only access their own profile data
-- Storage policies control avatar uploads
-- API routes validate authentication
-- Service role key is used only on the server for admin operations
+```bash
+cd app && npx tsc --noEmit
+cd app && npm run lint
+cd app && npm run build
+cd backend && npm test
+```
 
-## Environment Variables
+Backend unit tests mock Redis. They do not need a live Redis instance.
 
-The system requires the following environment variables:
+## Continuous integration
 
-- `NEXT_PUBLIC_SUPABASE_URL`: Your Supabase project URL (for Next.js app (Next.js frontend))
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Your Supabase anonymous key (for Next.js app (Next.js frontend))
-- `SUPABASE_SERVICE_ROLE_KEY`: Your Supabase service role key (server-side only)
+`.github/workflows/ci.yml` installs dependencies, typechecks, lints, and builds the app, then runs backend tests. It does not deploy.
 
-## Getting Started
+## Health and consolidation
 
-1. Ensure Supabase project is set up with authentication enabled
-2. Create the profile table and RLS policies
-3. Set up storage bucket for profile avatars
-4. Configure environment variables
+- [`docs/HEALTH-PASS.md`](docs/HEALTH-PASS.md) records the baseline failures and the checks that now pass.
+- [`docs/CONSOLIDATION-REPORT.md`](docs/CONSOLIDATION-REPORT.md) compares the four repositories and proposes a single-repo migration. No repository is deleted or archived by that plan until a later, explicit decision.
 
-## Workflow
+## Architecture notes
 
-1. User signs up/signs in
-2. Profile is automatically created/synced
-3. User can edit profile in settings page
-4. Avatar can be uploaded and managed
-5. Account can be deleted if needed
+[`ARCHITECTURE.md`](ARCHITECTURE.md) describes the Next.js app, Express API, Supabase, Redis, and Celery worker. Treat hostnames and webhook URLs in that file as historical; confirm current deployment targets before changing production systems.
 
-## Contributing
+## Dependency advisories
 
-When making changes to the profile system:
-
-1. Maintain RLS policies
-2. Keep profile fields in sync with database schema
-3. Test authentication flows thoroughly
-4. Consider security implications of any changes
+`npm audit` on the current lockfile reports 47 advisories (6 low, 11 moderate, 21 high, 9 critical). Dependency bumps belong in the open Dependabot pull requests, which this branch does not modify.

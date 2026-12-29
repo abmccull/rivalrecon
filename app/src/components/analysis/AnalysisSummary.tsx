@@ -22,11 +22,11 @@ interface Analysis {
   sentiment_neutral_score?: number;
   top_positives?: string[];
   top_negatives?: string[];
-  competitive_insights?: string[];
-  opportunities?: string[];
+  competitive_insights?: string[] | string;
+  opportunities?: string[] | string;
   key_themes?: string[] | string;
   themes?: string[];
-  trending?: string;
+  trending?: string | Record<string, unknown>;
   word_map?: Record<string, number>;
   ratings_over_time?: Record<string, number>;
   ratings_over_time_old?: Record<string, number>;
@@ -138,7 +138,11 @@ export default function AnalysisSummary({ analysis }: AnalysisSummaryProps) {
   const topNegatives = analysis?.top_negatives || [];
   
   // Extract competitive insights
-  const competitiveInsights = analysis?.competitive_insights || [];
+  const competitiveInsights = Array.isArray(analysis?.competitive_insights)
+    ? analysis.competitive_insights
+    : typeof analysis?.competitive_insights === 'string'
+      ? [analysis.competitive_insights]
+      : [];
   
   // Determine sentiment status
   const getSentimentStatus = (score: number) => {

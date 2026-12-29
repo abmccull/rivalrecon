@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 
 // Helper function to create admin client
 async function createAdminClient() {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const supabase = await createClient();
   return supabase;
 }
