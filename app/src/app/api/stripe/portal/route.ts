@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     const supabase = await createClient();
     
     // Make sure cookies are available for authentication
-    cookies();
+    await cookies();
     
     // Get user
     const { data: { user }, error: userError } = await supabase.auth.getUser();

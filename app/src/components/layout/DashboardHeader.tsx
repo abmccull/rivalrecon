@@ -1,6 +1,7 @@
 'use client';
 
 import ProfileMenu from './ProfileMenu';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
@@ -85,22 +86,22 @@ export default function DashboardHeader({
             <span className="text-[#2DD4BF] ml-1">📈</span>
           </div>
           <nav className="hidden md:flex space-x-6">
-            <a 
-              href="/dashboard" 
-              className={`font-medium transition-colors ${isActive('/dashboard') 
-                ? 'text-[#2DD4BF] border-b-2 border-[#2DD4BF]' 
+            <Link
+              href="/dashboard"
+              className={`font-medium transition-colors ${isActive('/dashboard')
+                ? 'text-[#2DD4BF] border-b-2 border-[#2DD4BF]'
                 : 'text-gray-800 hover:text-[#2DD4BF]'}`}
             >
               Dashboard
-            </a>
-            <a 
-              href="/reports" 
-              className={`font-medium transition-colors ${isActive('/reports') 
-                ? 'text-[#2DD4BF] border-b-2 border-[#2DD4BF]' 
+            </Link>
+            <Link
+              href="/reports"
+              className={`font-medium transition-colors ${isActive('/reports')
+                ? 'text-[#2DD4BF] border-b-2 border-[#2DD4BF]'
                 : 'text-gray-800 hover:text-[#2DD4BF]'}`}
             >
               Reports
-            </a>
+            </Link>
           </nav>
         </div>
         

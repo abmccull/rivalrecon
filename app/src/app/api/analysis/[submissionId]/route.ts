@@ -3,13 +3,13 @@ import { createClient } from '@/lib/supabase/server';
 
 export async function GET(
   req: NextRequest, 
-  { params }: { params: { submissionId: string } }
+  { params }: { params: Promise<{ submissionId: string }> }
 ) {
   try {
-    const submissionId = params.submissionId;
+    const { submissionId } = await params;
     
     // Create a Supabase client for server-side use
-    const supabase = createClient();
+    const supabase = await createClient();
     
     // Verify the user is authenticated
     const { data: { session } } = await supabase.auth.getSession();

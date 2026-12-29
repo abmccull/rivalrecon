@@ -54,6 +54,7 @@ export default function DashboardClient({ submissions, metrics, insights }: Dash
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchText, setSearchText] = useState('');
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
+  const [insightsExpanded, setInsightsExpanded] = useState(false);
 
   const handleRefresh = async (analysisId?: string) => {
     if (!analysisId) return;
@@ -483,18 +484,13 @@ export default function DashboardClient({ submissions, metrics, insights }: Dash
               <div className="bg-white rounded-lg shadow-md p-6 mt-6">
                 <h2 className="text-xl font-bold text-[#1F2937] mb-4">Recent Insights</h2>
                 
-                {/* State for expanded insights */}
                 {(() => {
-                  // Using IIFE to create local state within JSX
-                  const [isExpanded, setIsExpanded] = useState(false);
                   const initialCount = 5;
-                  const displayedInsights = isExpanded ? insights : insights.slice(0, initialCount);
-                  const toggleExpand = () => setIsExpanded(!isExpanded);
-                  
+                  const displayedInsights = insightsExpanded ? insights : insights.slice(0, initialCount);
+
                   return (
                     <>
-                      {/* Insights container with conditional max-height and scrolling */}
-                      <div className={`space-y-4 ${isExpanded ? 'max-h-[500px] overflow-y-auto pr-2' : ''}`}>
+                      <div className={`space-y-4 ${insightsExpanded ? 'max-h-[500px] overflow-y-auto pr-2' : ''}`}>
                         {displayedInsights.length > 0 ? (
                           displayedInsights.map((insight) => (
                             <div key={insight.id} className="border-l-4 border-[#2DD4BF] pl-4 py-1">
@@ -516,14 +512,13 @@ export default function DashboardClient({ submissions, metrics, insights }: Dash
                           <div className="text-gray-400">No recent insights.</div>
                         )}
                       </div>
-                      
-                      {/* Only show toggle button if there are more insights than the initial display count */}
+
                       {insights.length > initialCount && (
-                        <button 
-                          onClick={toggleExpand} 
+                        <button
+                          onClick={() => setInsightsExpanded(!insightsExpanded)}
                           className="block w-full text-center text-[#2DD4BF] mt-4 hover:underline cursor-pointer transition-colors"
                         >
-                          {isExpanded ? 'Show less' : 'View all insights'}
+                          {insightsExpanded ? 'Show less' : 'View all insights'}
                         </button>
                       )}
                     </>

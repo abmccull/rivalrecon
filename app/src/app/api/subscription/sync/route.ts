@@ -15,7 +15,7 @@ function logError(message: string, error: any) {
 
 // Initialize Stripe with the proper API version
 // Note: Using 'as any' to avoid TypeScript errors with the API version
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'missing_key', {
   apiVersion: '2023-10-16' as any,  // Using a stable, documented API version
 });
 
