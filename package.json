@@ -29,7 +29,7 @@
     "@stripe/react-stripe-js": "^3.7.0",
     "@stripe/stripe-js": "^7.3.0",
     "@supabase/ssr": "^0.6.1",
-    "ajv": "^8.17.1",
+    "ajv": "^8.20.0",
     "ajv-keywords": "^5.1.0",
     "date-fns": "^4.1.0",
     "detect-node-es": "^1.1.0",
